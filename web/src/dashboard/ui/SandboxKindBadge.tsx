@@ -14,6 +14,11 @@ const KIND_META: Record<SandboxKind, { icon: typeof Server; labelKey: Translatio
     labelKey: "sandbox.kind.e2b",
     tone: "bg-[#ECEDFB] dark:bg-[#222138] text-[#5B57C9] dark:text-[#9E9BE0]",
   },
+  floo: {
+    icon: Boxes,
+    labelKey: "sandbox.kind.floo",
+    tone: "bg-[#E7F4EC] dark:bg-[#1B2A22] text-[#3F8560] dark:text-[#7FC3A0]",
+  },
   ssh: {
     icon: Laptop,
     labelKey: "sandbox.kind.ssh",

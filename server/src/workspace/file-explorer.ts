@@ -45,11 +45,11 @@ function sandboxFingerprint(value: unknown): string {
 function sessionSandboxSpec(userId: string, sessionId: string): ResolvedSpec {
   const row = sessionDao.byId(sessionId);
   if (!row || row.user_id !== userId) return "no-session";
-  if (row.sandbox_kind === "e2b" && !row.sandbox_id) return "no-sandbox-yet";
+  if ((row.sandbox_kind === "e2b" || row.sandbox_kind === "floo") && !row.sandbox_id) return "no-sandbox-yet";
   const opts: CreateSandboxOptions = {
     kind: row.sandbox_kind,
     sandboxId: row.sandbox_id,
-    e2bExistingOnly: row.sandbox_kind === "e2b",
+    e2bExistingOnly: row.sandbox_kind === "e2b" || row.sandbox_kind === "floo",
     onSandboxId: (id) => sessionDao.setSandboxId(sessionId, id),
     snapshotId: row.e2b_snapshot_id,
     onSnapshotId: (id) => sessionDao.setSnapshotId(sessionId, id),

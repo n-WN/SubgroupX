@@ -4,7 +4,7 @@ export const PROTOCOL_VERSION = 8;
 export const TEAM_ASSIGNMENT_TIMELINE_PROTOCOL_VERSION = 8;
 
 export type SandboxMode = "read-only" | "workspace-write" | "danger-full-access";
-export type SandboxKind = "local" | "e2b" | "ssh" | "connector";
+export type SandboxKind = "local" | "e2b" | "floo" | "ssh" | "connector";
 
 export type ExecutorUnavailableReason = "not_configured" | "capacity_unavailable" | "policy_disabled";
 export interface ExecutorStatus {

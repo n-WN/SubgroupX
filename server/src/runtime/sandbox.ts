@@ -8,6 +8,7 @@ import os from "node:os";
 import { WORKSPACES_DIR, DATA_DIR, DB_PATH } from "../config.ts";
 import { userDao } from "../persistence/index.ts";
 import { E2BSandbox } from "./e2b-sandbox.ts";
+import { FlooSandbox } from "./floo-sandbox.ts";
 import { SSHSandbox, type SSHTarget } from "./ssh-sandbox.ts";
 import { ConnectorSandbox } from "./connector-sandbox.ts";
 import { proxyEnv } from "./proxy-env.ts";
@@ -609,6 +610,9 @@ export function createSandbox(
 ): Sandbox {
   if (opts.kind === "e2b") {
     return new E2BSandbox({ userId, mode, sandboxId: opts.sandboxId ?? undefined, onSandboxId: opts.onSandboxId, proxyUrl: opts.proxyUrl, onConnecting: opts.onConnecting, snapshotId: opts.snapshotId ?? undefined, onSnapshotId: opts.onSnapshotId, existingOnly: opts.e2bExistingOnly });
+  }
+  if (opts.kind === "floo") {
+    return new FlooSandbox({ userId, mode, sandboxId: opts.sandboxId ?? undefined, onSandboxId: opts.onSandboxId, proxyUrl: opts.proxyUrl, onConnecting: opts.onConnecting, existingOnly: opts.e2bExistingOnly });
   }
   if (opts.kind === "ssh" && opts.sshTarget) {
     return new SSHSandbox({ root: `${SSH_REMOTE_ROOT}/${sessionId}`, mode, target: opts.sshTarget, unconfined: opts.sshUnconfined, onConnecting: opts.onConnecting });

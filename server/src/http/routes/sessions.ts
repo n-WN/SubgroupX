@@ -42,13 +42,15 @@ export function registerSessionRoutes(r: express.Router): void {
       const sk: SandboxKind | undefined =
         sandboxKind === "e2b"
           ? "e2b"
-          : sandboxKind === "ssh" && sshTarget
-            ? "ssh"
-            : sandboxKind === "connector" && connector
-              ? "connector"
-              : sandboxKind === "local"
-                ? "local"
-                : undefined;
+          : sandboxKind === "floo"
+            ? "floo"
+            : sandboxKind === "ssh" && sshTarget
+              ? "ssh"
+              : sandboxKind === "connector" && connector
+                ? "connector"
+                : sandboxKind === "local"
+                  ? "local"
+                  : undefined;
       const info = await boundedRuntimeClient.createSession(req.user!, {
         title,
         provider: String(provider),

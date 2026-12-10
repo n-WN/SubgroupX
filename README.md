@@ -24,7 +24,7 @@ a per-session choice, and that includes machines nobody can route to.**
 
 ## What it is for
 
-**Your machines are the execution side.** Four sandbox backends sit behind one `Sandbox` interface,
+**Your machines are the execution side.** Five sandbox backends sit behind one `Sandbox` interface,
 and a session picks one at creation:
 
 | Backend | Reaches | How |
@@ -32,11 +32,12 @@ and a session picks one at creation:
 | `connector` | **a machine with no public IP** | a daemon you run dials *out* over WebSocket; the server never initiates. No port forward, no inbound rule, no VPN. |
 | `ssh` | a host you have a key for | ordinary outbound SSH from the server, with its own guard and unlock path |
 | `e2b` | a disposable cloud VM | isolated exec and files, idle-paused with state preserved |
+| `floo` | a disposable cloud sandbox | isolated exec and files on [Floo](https://getfloo.com); files persist between machines, which attach on demand |
 | `local` | the server itself | path-scoped working directory; bwrap on Linux, seatbelt on macOS |
 
 The connector is the one worth the paragraph. A laptop behind NAT, a lab box on a corporate network,
 a machine that exists only on Tailscale — the agent works *there*, on the real files, in place. The UI
-is identical across all four: same file tree, same interactive terminal, same approval gate. Swapping
+is identical across all five: same file tree, same interactive terminal, same approval gate. Swapping
 the target does not change how you work.
 
 <picture>
@@ -141,6 +142,7 @@ npm --prefix web run dev                         # terminal 2 (proxies /api and 
 | `AGENT_WEB_JAIL_MODEL_NAMES` | unset | `id=Display Name` pairs; unmapped ids display as themselves |
 | `AGENT_WEB_JAIL_MODEL_LEVELS` | unset | `id=xhigh,max` pairs separated by `;` — which extra thinking efforts each operator model accepts. Unmapped ids offer low/medium/high only |
 | `AGENT_WEB_E2B_KEY`, `_TEMPLATE` | unset | E2B cloud sandboxes |
+| `AGENT_WEB_FLOO_KEY` | unset | Floo cloud sandboxes (also read as `FLOO_API_KEY` / `FLOO_KEY`); `_ORG_ID`, `_APP`, `_DOCKERFILE`, `_TIMEOUT_SECONDS` tune the org, app name, image and sandbox lifetime |
 | `AGENT_WEB_E2B_NEW_SESSION_DISABLED_REASON` | unset | `capacity` stops new E2B sessions while credits are unavailable; existing sandboxes still reconnect |
 | `AGENT_WEB_EXA_KEY` | unset | exa MCP search server (skipped if unset) |
 | `AGENT_WEB_GITHUB_CLIENT_ID`, `_SECRET` | unset | optional GitHub sign-in; dormant unless both are set |

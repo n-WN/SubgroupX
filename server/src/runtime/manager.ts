@@ -13,6 +13,7 @@ import {
 } from "../workspace/file-explorer.ts";
 import { logAudit } from "../observability/audit-log.ts";
 import { workspacePathFor } from "./sandbox.ts";
+import { flooConfigured } from "./floo-sandbox.ts";
 import { connectorManager, type ConnectorExecParams } from "./connector-manager.ts";
 import { evalEgress } from "./proxy-env.ts";
 import { resolveModel, listModelsForProviders } from "./providers.ts";
@@ -137,7 +138,9 @@ function rowToInfo(row: SessionRow): SessionInfo {
         ? (tid ? sshTargetDao.byId(row.user_id, tid)?.username ?? null : null)
         : row.sandbox_kind === "e2b"
           ? "E2B"
-          : null;
+          : row.sandbox_kind === "floo"
+            ? "Floo"
+            : null;
   return {
     id: row.id,
     userId: row.user_id,
@@ -587,17 +590,22 @@ export class SessionManager {
     let sandboxKind: SandboxKind =
       input.sandboxKind === "e2b"
         ? "e2b"
-        : input.sandboxKind === "ssh"
-          ? "ssh"
-          : input.sandboxKind === "connector"
-            ? "connector"
-            : input.sandboxKind === "local"
-              ? "local"
-              : securityMode && executors.e2b.available
-                ? "e2b"
-                : "local";
+        : input.sandboxKind === "floo"
+          ? "floo"
+          : input.sandboxKind === "ssh"
+            ? "ssh"
+            : input.sandboxKind === "connector"
+              ? "connector"
+              : input.sandboxKind === "local"
+                ? "local"
+                : securityMode && executors.e2b.available
+                  ? "e2b"
+                  : "local";
     if (sandboxKind === "e2b" && !executors.e2b.available) {
       throw new ExecutorUnavailableError("e2b", executors.e2b.reason ?? "policy_disabled");
+    }
+    if (sandboxKind === "floo" && !flooConfigured()) {
+      throw new Error("Floo is not configured (missing AGENT_WEB_FLOO_KEY).");
     }
     if (sandboxKind === "local" && !executors.local.available) {
       if (executors.e2b.available) sandboxKind = "e2b";
@@ -1181,6 +1189,7 @@ export class SessionManager {
         reason: executors.e2b.reason === "capacity_unavailable" ? "e2b-capacity-unavailable" : "e2b-unavailable",
       };
     }
+    if (kind === "floo" && !flooConfigured()) return { ok: false, reason: "floo-unavailable" };
     if (kind === "connector" && (!targetId || !connectorDao.byId(userId, targetId))) return { ok: false, reason: "not found" };
     if (kind === "ssh" && (!targetId || !sshTargetDao.byId(userId, targetId))) return { ok: false, reason: "not found" };
     return this.withSessionLock(sessionId, () => {
